@@ -1,0 +1,54 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import io from "socket.io-client";
+
+const socket = io("http://localhost:3001");
+
+export default function Home() {
+  const [draft, setDraft] = useState("");
+  const [messages, setMessages] = useState<string[]>([]);
+
+  const sendMessage = () => {
+    if (draft.trim() === "") {
+      return;
+    }
+
+    socket.emit("chat:send", draft);
+    setDraft("");
+  }
+
+  useEffect(() => {
+    const handleMsgReceived = (data:string) => {
+      setMessages((prevMessages) => [...prevMessages, data]);
+    }
+    socket.on("chat:message", handleMsgReceived);
+
+    return () => {
+      socket.off("chat:message", handleMsgReceived);
+    }
+  }, []);
+
+  return (
+    <div>
+      <h1 className="text-red-500">ChatApp</h1>
+
+      <input 
+        placeholder="Message..." 
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") { 
+            sendMessage();
+          }
+        }}
+      />
+      <button onClick={sendMessage}>Send Message</button>
+
+      <h1>Messages: </h1>
+      {messages.map((msg, index) => (
+        <p key={index}>{msg}</p>
+      ))}
+    </div>
+  );
+}
