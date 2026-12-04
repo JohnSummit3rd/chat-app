@@ -1,16 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import io from "socket.io-client";
+import { useState, useEffect, useRef } from "react";
+import { io, type Socket } from "socket.io-client";
 
-const socket = io("http://localhost:3001");
+import type { Message } from "../types/message";
 
 export default function Home() {
+  const socketRef = useRef<Socket | null>(null);
   const [draft, setDraft] = useState("");
-  const [messages, setMessages] = useState<string[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
 
   const sendMessage = () => {
-    if (draft.trim() === "") {
+    const socket = socketRef.current;
+
+    if (!socket || draft.trim() === "") {
       return;
     }
 
@@ -19,13 +22,18 @@ export default function Home() {
   }
 
   useEffect(() => {
-    const handleMsgReceived = (data:string) => {
+    const socket = io("http://localhost:3001");
+    socketRef.current = socket;
+
+    const handleMsgReceived = (data: Message) => {
       setMessages((prevMessages) => [...prevMessages, data]);
     }
     socket.on("chat:message", handleMsgReceived);
 
     return () => {
       socket.off("chat:message", handleMsgReceived);
+      socket.disconnect();
+      socketRef.current = null;
     }
   }, []);
 
@@ -46,8 +54,8 @@ export default function Home() {
       <button onClick={sendMessage}>Send Message</button>
 
       <h1>Messages: </h1>
-      {messages.map((msg, index) => (
-        <p key={index}>{msg}</p>
+      {messages.map((msg) => (
+        <p key={msg.id}>{msg.content}</p>
       ))}
     </div>
   );
