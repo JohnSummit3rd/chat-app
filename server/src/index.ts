@@ -4,7 +4,7 @@ import cors from "cors";
 import { Server } from "socket.io";
 import { randomUUID } from "crypto";
 
-import type { Message } from "../src/types/message";
+import type { Message } from "../src/types/message.ts";
 
 const CLIENT_ORIGIN = "http://localhost:3000";
 
