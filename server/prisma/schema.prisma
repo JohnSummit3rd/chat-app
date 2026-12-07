@@ -13,22 +13,27 @@ datasource db {
 }
 
 model User {
-  id          String    @id @default(uuid())
-  username    String    @unique
-  emails      String    @unique
-  createdAt   DateTime  @default(now())    
-  messages    Message[]
+  id        String    @id @default(uuid())
+  username  String    @unique
+  createdAt DateTime  @default(now())
+  messages  Message[]
 }
 
 model Room {
-  id          String    @id @default(uuid())
-  name        String    @unique
-  createdAt   DateTime  @default(now())
-  messages    Message[]
+  id        String    @id @default(uuid())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+  messages  Message[]
 }
 
-model message {
-  id            String    @id @default(uuid())
-  content       String
-  createdAt     DateTime  @default(now())
+model Message {
+  id        String   @id @default(uuid())
+  content   String
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  roomId String
+  room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
 }
