@@ -3,6 +3,7 @@ import http from 'http';
 import cors from "cors";
 import { Server } from "socket.io";
 import { randomUUID } from "crypto";
+import { prisma } from "./lib/prisma.js";
 
 import type { Message } from "../src/types/message.ts";
 
@@ -21,17 +22,36 @@ const io =  new Server(server, {
 io.on("connection", (socket) => {
     console.log(`A user connected ${socket.id}`)
 
-    socket.on("chat:send", (data) => {
+    socket.on("chat:send", async (data) => {
         if (typeof data !== "string" || data.trim() === "" || data.trim().length > 2000) {   
             return;
         }
 
-        const newMessage: Message = {
-            id: randomUUID(),
-            content: data,
-            createdAt: new Date().toISOString(),
-        };
+        const room = await prisma.room.findUnique({
+            where: { name: "general" }
+        });
 
+        const user = await prisma.user.findUnique({
+            where: { username: "testuser" }
+        });
+
+        if (!room || !user) {
+            return;
+        }
+
+        const message = await prisma.message.create({
+            data: {
+                content: data,
+                roomId: room.id,
+                userId: user.id
+            }
+        });
+
+        const newMessage: Message = {
+            id: message.id,
+            content: message.content,
+            createdAt: message.createdAt.toISOString()
+        }
 
         io.emit("chat:message", newMessage);
     });
