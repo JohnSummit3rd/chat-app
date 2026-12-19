@@ -1,9 +1,76 @@
+"use client"
 
 import Image from "next/image";
+import { useState } from "react";
+import { useRouter } from "next/navigation"
+
+import ErrorModal from "@/components/ErrorModal";
 
 export default function Register() {
+    const [fullName, setFullname] = useState("");
+    const [username, setUsername] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    const router = useRouter();
+
+    const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+
+        setError("");
+        setLoading(true);
+
+        if (password !== confirmPassword) {
+            setError("Passwords do not match");
+            setLoading(false);
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL}/auth/register`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        fullName,
+                        username,
+                        email,
+                        password,
+                    }),
+                }
+            );
+
+            const data = await response.json();
+            
+            if(!response.ok) {
+                throw new Error(data.message || "Register failed");
+            }
+
+            console.log("Register Successful!", data);
+            router.push("/dashboard");
+        } catch (error) {
+            setError(
+                error instanceof Error ? error.message : "Something went wrong"
+            );
+        } finally {
+            setLoading(false);
+        }
+    }
+
     return (
         <main className="min-h-screen bg-white md:bg-[#EAF4FF] py-8 px-6 md:py-12 md:px-12 md:flex md:items-center md:justify-center">
+            {error && (
+                <ErrorModal
+                    errorMessage={error}
+                    onClose={() => setError("")}
+                />
+            )}
             <div className="w-full md:flex md:w-[80%] md:max-w-5xl md:rounded-2xl md:bg-white md:shadow-lg md:shadow-blue-100">
                 <div className="flex flex-col items-center w-full md:px-10 md:py-8 xl:px-8 xl:py-6 xl:flex-1">
                     <Image
@@ -17,14 +84,20 @@ export default function Register() {
                         Create Account
                     </h1>
 
-                    <form className="flex flex-col items-center w-full">
+                    <form 
+                        className="flex flex-col items-center w-full"
+                        onSubmit={handleRegister}
+                    >
 
                         <label className="text-sm font-medium text-[#334155] self-start mb-2">
                             Full Name
                         </label>
                         <input
                             type="text"
+                            required
                             placeholder="Full Name"
+                            value={fullName}
+                            onChange={(e) => setFullname(e.target.value)}
                             className="rounded-lg w-full border border-[#D6EAFE] bg-white px-4 py-3 text-[#334155] outline-none transition-colors placeholder:text-slate-400 focus:border-[#6FADE0] focus:ring-2 focus:ring-[#EAF4FF] mb-5"
                         />
 
@@ -33,7 +106,10 @@ export default function Register() {
                         </label>
                         <input
                             type="text"
+                            required
                             placeholder="Username"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
                             className="rounded-lg w-full border border-[#D6EAFE] bg-white px-4 py-3 text-[#334155] outline-none transition-colors placeholder:text-slate-400 focus:border-[#6FADE0] focus:ring-2 focus:ring-[#EAF4FF] mb-5"
                         />
 
@@ -42,7 +118,10 @@ export default function Register() {
                         </label>
                         <input
                             type="email"
+                            required
                             placeholder="Email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
                             className="rounded-lg w-full border border-[#D6EAFE] bg-white px-4 py-3 text-[#334155] outline-none transition-colors placeholder:text-slate-400 focus:border-[#6FADE0] focus:ring-2 focus:ring-[#EAF4FF] mb-5"
                         />
 
@@ -51,15 +130,33 @@ export default function Register() {
                         </label>
                         <input
                             type="password"
+                            required
                             placeholder="Password"
-                            className="rounded-lg w-full border border-[#D6EAFE] bg-white px-4 py-3 text-[#334155] outline-none transition-colors placeholder:text-slate-400 focus:border-[#6FADE0] focus:ring-2 focus:ring-[#EAF4FF] mb-6"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="rounded-lg w-full border border-[#D6EAFE] bg-white px-4 py-3 text-[#334155] outline-none transition-colors placeholder:text-slate-400 focus:border-[#6FADE0] focus:ring-2 focus:ring-[#EAF4FF] mb-3"
                         />
+
+                        <label className="text-sm font-medium text-[#334155] self-start mb-2">
+                            Confirm Password
+                        </label>
+                        <input
+                            type="password"
+                            required
+                            placeholder="Password"
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            className="rounded-lg w-full border border-[#D6EAFE] bg-white px-4 py-3 text-[#334155] outline-none transition-colors placeholder:text-slate-400 focus:border-[#6FADE0] focus:ring-2 focus:ring-[#EAF4FF] mb-3"
+                        />
+                        <p className="text-xs text-[#94A3B8] self-start mt-[-12px] mb-5">
+                            Password must be at least 8 characters.
+                        </p>
 
                         <button
                             type="submit"
                             className="rounded-lg bg-[#6FADE0] hover:bg-[#5598D0] py-3 font-semibold text-white transition-colors w-full cursor-pointer"
                         >
-                            Create Account
+                            {loading ? "Creating Account..." : "Create Account"}
                         </button>
 
                     </form>

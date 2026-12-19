@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 
 import ErrorModal from "@/components/ErrorModal";
@@ -10,6 +11,8 @@ export default function Login() {
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
+    const router = useRouter();
 
     const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -39,6 +42,7 @@ export default function Login() {
             }
 
             console.log("Login Successful!", data);
+            router.push("/dashboard");
         } catch (error) {
             setError(
                 error instanceof Error ? error.message : "Something went wrong"
@@ -65,7 +69,7 @@ export default function Login() {
                         height={150}
                     />
 
-                    <h1 className="text-3xl font-bold text-[#334155] mb-10">
+                    <h1 className="text-3xl lg:text-4xl  font-bold text-[#334155] mb-10">
                         Login
                     </h1>
 
@@ -74,26 +78,28 @@ export default function Login() {
                         onSubmit={handleLogin}
                     >
 
-                        <label className="text-sm font-medium text-[#334155] self-start mb-2 xl:ml-[58px]">
+                        <label className="text-sm lg:text-base font-medium text-[#334155] self-start mb-2 xl:ml-[58px]">
                             Email or Username
                         </label>
                         <input
                             type="text"
+                            required
                             placeholder="Email or Username"
                             value={identifier}
                             onChange={(e) => setIdentifier(e.target.value)}
                             className="rounded-lg w-full xl:w-[80%] border border-[#D6EAFE] bg-white px-4 py-3 text-[#334155] outline-none transition-colors placeholder:text-slate-400 focus:border-[#6FADE0] focus:ring-2 focus:ring-[#EAF4FF] mb-5"
                         />
 
-                        <label className="text-sm font-medium text-[#334155] self-start mb-2 xl:ml-[58px]">
+                        <label className="text-sm lg:text-base font-medium text-[#334155] self-start mb-2 xl:ml-[58px]">
                             Password
                         </label>
                         <input
                             type="password"
+                            required
                             placeholder="Password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="rounded-lg w-full xl:w-[80%] border border-[#D6EAFE] bg-white px-4 py-3 text-[#334155] outline-none transition-colors placeholder:text-slate-400 focus:border-[#6FADE0] focus:ring-2 focus:ring-[#EAF4FF] mb-6"
+                            className="rounded-lg w-full xl:w-[80%] border border-[#D6EAFE] bg-white px-4 py-3 lg:py-3.5 text-[#334155] outline-none transition-colors placeholder:text-slate-400 focus:border-[#6FADE0] focus:ring-2 focus:ring-[#EAF4FF] mb-6"
                         />
 
                         <button

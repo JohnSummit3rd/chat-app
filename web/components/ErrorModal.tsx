@@ -7,8 +7,8 @@ type ErrorModalProps = {
 
 export default function ErrorModal({ errorMessage, onClose }: ErrorModalProps) {
     return (
-        <main className="fixed inset-0 z-50  bg-slate-900/40 w-full h-screen flex items-end">
-            <div className="bg-white w-full min-h-[33%] flex flex-col items-center p-8 rounded-t-3xl shadow-lg shadow-blue-100">
+        <main className="fixed inset-0 z-50  bg-slate-900/40 w-full h-screen flex items-end lg:items-center lg:justify-center">
+            <div className="bg-white w-full lg:w-[60%] xl:w-[35%] min-h-[33%] flex flex-col items-center p-8 rounded-t-3xl lg:rounded-3xl shadow-lg shadow-blue-100">
                 <Image
                     src="/crying-study-crib.png"
                     alt="logo crying"
