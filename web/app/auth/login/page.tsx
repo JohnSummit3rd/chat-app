@@ -42,6 +42,7 @@ export default function Login() {
             }
 
             console.log("Login Successful!", data);
+            localStorage.setItem("token", data.token);
             router.push("/dashboard");
         } catch (error) {
             setError(

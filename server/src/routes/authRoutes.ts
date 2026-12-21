@@ -214,11 +214,41 @@ router.post("/login", async (req, res) => {
     }
 })
 
-router.get("/me", authMiddleware, (req, res) => {
-    return res.status(200).json({
-        message: "You are authenticated!",
-        userId: req.userId
-    });
+router.get("/me", authMiddleware, async (req, res) => {
+    try {
+        if (!req.userId) {
+            return res.status(401).json({
+                message: "Unauthorized"
+            });
+        }
+
+        const user = await prisma.user.findUnique({
+            where: {
+                id: req.userId
+            },
+            select: {
+                id: true, 
+                fullName: true, 
+                username: true, 
+                email: true, 
+            }
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            user
+        });
+    } catch (error) {
+        console.error("Error retrieving user:", error);
+        return res.status(500).json({
+            message: "Failed to retrieve user"
+        });
+    }
 });
 
 export default router;
