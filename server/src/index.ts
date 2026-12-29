@@ -7,6 +7,7 @@ import cors from "cors";
 
 // import type { Message } from "../src/types/message.ts";
 import authRoutes from "./routes/authRoutes.js";
+import roomRoutes from "./routes/roomRoutes.js";
 
 const CLIENT_ORIGIN = "http://localhost:3000";
 
@@ -16,6 +17,7 @@ app.use(express.json());
 
 // API Routes 
 app.use("/api/auth", authRoutes);
+app.use("/api/rooms", roomRoutes);
 
 // const server = http.createServer(app);
 // const io =  new Server(server, {

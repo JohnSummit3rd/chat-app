@@ -1,9 +1,15 @@
 "use client"
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+
 import Image from "next/image";
+import { Room } from "@/types/room";
+
 
 import Navbar from "@/components/Navbar";
+import DashboardRoom from "@/components/DashboardRoom";
+
 
 type User = {
     id: string;
@@ -14,7 +20,41 @@ type User = {
 
 export default function Dashboard() {
     const [user, setUser] = useState<User | null>(null);
-    const [studyRooms, setStudyRooms] = useState([]);
+    const [todayIndex, setTodayIndex] = useState<number | null>(null);
+    const [rooms, setRooms] = useState<Room[]>([]);
+
+    const router = useRouter();
+
+    const fetchRooms = async () => {
+        try {
+            const response = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL}/rooms/getRooms`,
+                {
+                    method: "GET",
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    },
+                }
+            );
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to fetch rooms");
+            }
+
+            setRooms(data.rooms);
+        } catch(error) {
+            console.log(error);
+        }
+    }
+
+    useEffect(() => {
+        fetchRooms();
+    }, []);
+
+    useEffect(() => {
+        console.log(rooms);
+    }, [rooms]);
 
     useEffect(() => {
         const getUser = async () => {
@@ -46,6 +86,11 @@ export default function Dashboard() {
         getUser();
     }, []);
 
+    useEffect(() => {
+        const index = (new Date().getDay() + 6) % 7;
+        setTodayIndex(index);
+    })
+
     const firstLetter = user?.fullName.charAt(0);
     const firstName = user?.fullName.split(" ")[0];
 
@@ -59,7 +104,6 @@ export default function Dashboard() {
         { label: "S", minutes: 0 },
     ]
 
-    const todayIndex = (new Date().getDay() + 6) % 7;
     const maxMinutes = Math.max(...days.map((d) => d.minutes), 1);
 
     return (
@@ -128,7 +172,10 @@ export default function Dashboard() {
 
             {/* Create room and join with code buttons */}
             <div className="flex justify-between mt-5">
-                <button className="w-[45%] bg-[#6FADE0] text-[#0F2A47] text-[15px] font-semibold h-12 rounded-lg transition-colors hover:bg-[#5598D0]">
+                <button 
+                    className="w-[45%] bg-[#6FADE0] text-[#0F2A47] text-[15px] font-semibold h-12 rounded-lg transition-colors hover:bg-[#5598D0]"
+                    onClick={() => router.push("/createroom")}
+                >
                     Create Room
                 </button>
                 <button className="w-[45%] bg-white border border-[#D6EAFE] text-[#0F2A47] text-[15px] font-semibold h-12 rounded-lg transition-colors hover:bg-[#EAF4FF] hover:border-[#A7D0F5]">
@@ -138,12 +185,12 @@ export default function Dashboard() {
 
             {/* Live study rooms */}
             <div className="flex justify-between mt-5 mb-3">
-                <h1 className="font-bold text-[17px] text-[#334155]">Live study rooms</h1>
+                <h1 className="font-bold text-[17px] text-[#334155]">Study rooms</h1>
                 <h1 className="text-[13px] font-semibold text-[#2A6AA3]">See all</h1>
             </div>
             
             {/* Study rooms */}
-            {studyRooms.length === 0 ? (
+            {rooms.length === 0 ? (
                 <div className="empty-study-rooms-state bg-white flex flex-col items-center px-10 py-6 rounded-xl border border-[#D6EAFE]">
                     <Image
                         src="/puppy-eyes-study-crib.png"
@@ -154,12 +201,22 @@ export default function Dashboard() {
                         
                     <h1 className="font-bold ">No study rooms yet</h1>
                     <p className="text-center mb-3 text-[#64748B] text-[13px]">Create a room and invite friends, or join one with a code. Rooms you join will show up here.</p>
-                    <button className="w-[70%] bg-[#6FADE0] text-[#0F2A47] text-[15px] font-semibold h-12 rounded-lg transition-colors hover:bg-[#5598D0]">
+                    <button 
+                        onClick={() => router.push("/createroom")}
+                        className="w-[70%] bg-[#6FADE0] text-[#0F2A47] text-[15px] font-semibold h-12 rounded-lg transition-colors hover:bg-[#5598D0]"
+                    >
                         Create your first room
                     </button>
                 </div>
             ): (
-                <p>Hello World</p>
+                rooms.slice(0, 5).map((room) => (
+                    <DashboardRoom
+                        key={room.id}
+                        id={room.id}
+                        name={room.name}
+                        subject={room.subject}
+                    />
+                ))
             )}
 
             <Navbar />

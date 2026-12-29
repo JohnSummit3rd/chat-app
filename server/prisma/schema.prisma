@@ -12,6 +12,11 @@ datasource db {
   provider = "postgresql"
 }
 
+enum RoomPrivacy {
+  PUBLIC
+  PRIVATE
+}
+
 model User {
   id                  String    @id @default(uuid())
   fullName            String
@@ -21,12 +26,21 @@ model User {
   createdAt DateTime  @default(now())
 
   messages  Message[]
+  roomsCreated Room[]
 }
 
 model Room {
-  id        String    @id @default(uuid())
-  name      String    @unique
-  createdAt DateTime  @default(now())
+  id            String          @id @default(uuid())
+  name          String          
+  subject       String
+  privacy       RoomPrivacy     @default(PUBLIC) 
+  focusTime     Int             
+  breakTime     Int             
+  createdAt     DateTime        @default(now())
+
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id])
+
   messages  Message[]
 }
 
